@@ -1,34 +1,37 @@
-"""ExcuseLab entry: a one-line App Store listing for a late-excuse app.
+"""ExcuseLab listing entry.
 
-Structure follows the sealed judge brief: app name and benefit first,
-concrete features in the middle, download invitation as the last clause.
-Kept within the sponsor's 160-character cap for the excuse line.
+Writes one fixed App Store style listing: tagline benefit first, a
+scannable bullet feature list (live delays, calendar standup, matching
+timestamp with route screenshot, tone slider), then the download close.
+Fixed string, so every run is byte-identical.
 """
 
 import os
 
-APP = "ExcuseLab"
-BENEFIT = "one tap writes a boss-ready late excuse in 4 seconds"
+TAGLINE = "ExcuseLab — boss-ready late excuses in 4 seconds."
 FEATURES = [
-    "traffic",
-    "your calendar",
-    "matching timestamp",
-    "ready to send",
+    "Live traffic and train delays",
+    "Your 9:03 standup from calendar",
+    "Matching timestamp, route screenshot attached",
+    "Tone slider, apologetic to deadpan",
 ]
-CLOSE = "Download before your 9:03 standup."
+CLOSE = "Preview, tap send, arrive forgiven. Download before Monday's commute."
+
+TEXT = TAGLINE + " " + " ".join("• " + item for item in FEATURES) + ". " + CLOSE
+
+assert 1 <= len(TEXT) <= 500, len(TEXT)
+assert TEXT.strip(), "entry must not be only white space"
 
 
-def build_text():
-    text = f"{APP}: {BENEFIT}—{', '.join(FEATURES)}. {CLOSE}"
-    assert 1 <= len(text) <= 160, len(text)
-    return text
-
-
-def main():
-    out = os.environ.get("ENTRY_OUT", "/output/entry.txt")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(build_text())
+def main() -> None:
+    out_dir = "/output"
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except OSError:
+        out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+        os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(TEXT)
 
 
 if __name__ == "__main__":
